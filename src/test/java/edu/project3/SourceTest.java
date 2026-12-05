@@ -13,7 +13,7 @@ class SourceTest {
     @Test
     @DisplayName("Взятие строк из файла")
     void fileSource_shouldReadAllLogsInFile() {
-        Path path = Path.of("src/test/java/edu/project3/logs.log");
+        Path path = Path.of("src/test/resources/edu/project3/logs.log");
 
         List<String> result = new FileSource(path).readStringsFromSource();
 
