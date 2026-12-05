@@ -29,26 +29,27 @@
 
         <revision>1.0.0</revision>
 
-        <jetbrains-annotations.version>24.0.1</jetbrains-annotations.version>
-        <log4j.version>2.20.0</log4j.version>
+        <jetbrains-annotations.version>26.1.0</jetbrains-annotations.version>
+        <log4j.version>2.26.1</log4j.version>
 
-        <junit.version>5.10.0</junit.version>
-        <assertj.version>3.24.2</assertj.version>
+        <junit.version>5.10.5</junit.version>
+        <assertj.version>3.27.7</assertj.version>
 
         <maven-checkstyle-plugin.version>3.3.0</maven-checkstyle-plugin.version>
 
-        <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>
+        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
         <maven-enforcer-plugin.version>3.4.1</maven-enforcer-plugin.version>
         <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
         <maven-site-plugin.version>4.0.0-M9</maven-site-plugin.version>
 
-        <jacoco-maven-plugin.version>0.8.10</jacoco-maven-plugin.version>
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 
         <jmh.version>1.37</jmh.version>
-        <bytebuddy.version>1.14.8</bytebuddy.version>
-        <asm.version>9.6</asm.version>
+        <bytebuddy.version>1.18.17</bytebuddy.version>
+        <asm.version>9.11.1</asm.version>
         <lombok.version>1.18.42</lombok.version>
+        <picocli.version>4.7.7</picocli.version>
 
     </properties>
 
@@ -140,6 +141,12 @@
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>info.picocli</groupId>
+            <artifactId>picocli</artifactId>
+            <version>${picocli.version}</version>
         </dependency>
     </dependencies>
 
