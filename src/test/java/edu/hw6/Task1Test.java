@@ -1,18 +1,28 @@
 package edu.hw6;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class Task1Test {
 
-    Path path = Path.of("src/test/java/edu/hw6/test.txt");
+    @TempDir
+    Path tempDir;
+
+    Path path;
+
+    @BeforeEach
+    void setUp() {
+        path = tempDir.resolve("test.txt");
+    }
 
     @Test
     @DisplayName("При создании Map должен быть пустым")

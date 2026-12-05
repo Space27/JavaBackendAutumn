@@ -18,12 +18,18 @@ public class CacheInvocationHandler implements InvocationHandler {
     private final Object target;
     private final Map<Method, Map<List<Object>, Object>> cacheMap;
     private final Set<Method> methods;
-    private static final Path TMP_DIR = Path.of("cache");
+    private static final Path DEFAULT_CACHE_DIR = Path.of("cache");
+    private final Path cacheDir;
 
     public CacheInvocationHandler(Object target) {
+        this(target, DEFAULT_CACHE_DIR);
+    }
+
+    public CacheInvocationHandler(Object target, Path cacheDir) {
         this.cacheMap = new HashMap<>();
         this.methods = new HashSet<>();
         this.target = target;
+        this.cacheDir = cacheDir;
     }
 
     @Override
@@ -49,7 +55,7 @@ public class CacheInvocationHandler implements InvocationHandler {
     }
 
     private void writeResult(Method method, Object result) {
-        Path path = TMP_DIR.resolve(target.getClass().getSimpleName()).resolve(method.getName() + ".txt");
+        Path path = cacheDir.resolve(target.getClass().getSimpleName()).resolve(method.getName() + ".txt");
 
         try {
             if (!methods.contains(method)) {

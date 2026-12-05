@@ -1,17 +1,20 @@
 package edu.project3;
 
 import java.net.URI;
-import java.net.URISyntaxException;
-import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import org.apache.logging.log4j.core.tools.picocli.CommandLine;
+import picocli.CommandLine;
 
-@CommandLine.Command(name = "nginx log stats",
-                     description = "prints nginx log stats")
+@CommandLine.Command(
+    name = "nginx-log-analyzer",
+    mixinStandardHelpOptions = true,
+    version = "1.0.0",
+    description = "Parses Nginx access logs and prints statistics in Markdown or AsciiDoc"
+)
 @SuppressWarnings({"checkstyle:MultipleStringLiterals", "checkstyle:RegexpSinglelineJava"})
 public final class LogAnalyzer implements Runnable {
 
@@ -19,18 +22,20 @@ public final class LogAnalyzer implements Runnable {
     }
 
     @CommandLine.Option(names = {"-p", "--path"},
-                        description = "Path to logs (local template or URL)",
+                        description = "Path to logs (local path, glob pattern, or HTTP(S) URL)",
                         required = true,
                         arity = "1..*")
     private List<String> path;
 
-    @CommandLine.Option(names = {"-s", "--from"}, description = "Start date of logs (ISO8601)")
+    @CommandLine.Option(names = {"-s", "--from"}, description = "Start date of logs (ISO-8601)")
     private String from;
 
-    @CommandLine.Option(names = {"-e", "--to"}, description = "End date of logs (ISO8601)")
+    @CommandLine.Option(names = {"-e", "--to"}, description = "End date of logs (ISO-8601)")
     private String to;
 
-    @CommandLine.Option(names = {"-f", "--format"}, description = "Output format (markdown or adoc)")
+    @CommandLine.Option(names = {"-f", "--format"},
+                        defaultValue = "markdown",
+                        description = "Output format: ${COMPLETION-CANDIDATES} (default: ${DEFAULT-VALUE})")
     private Format format;
 
     private enum MetricKeys {
@@ -66,7 +71,24 @@ public final class LogAnalyzer implements Runnable {
 
     @SuppressWarnings("checkstyle:UncommentedMain")
     public static void main(String[] args) {
-        CommandLine.run(new LogAnalyzer(), System.err, args);
+        new CommandLine(new LogAnalyzer()).execute(args);
+    }
+
+    static boolean isHttpUrl(String value) {
+        if (value == null) {
+            return false;
+        }
+        String lower = value.toLowerCase(Locale.ROOT);
+        return lower.startsWith("http://") || lower.startsWith("https://");
+    }
+
+    static List<LogSource> resolveSources(String rawPath) {
+        if (isHttpUrl(rawPath)) {
+            return List.of(new HttpSource(URI.create(rawPath)));
+        }
+        return FileSource.resolvePaths(rawPath).stream()
+            .<LogSource>map(FileSource::new)
+            .toList();
     }
 
     @Override
@@ -74,21 +96,21 @@ public final class LogAnalyzer implements Runnable {
         LocalDateTime startDate = LocalDateTime.MIN;
         LocalDateTime endDate = LocalDateTime.MAX;
 
-        if (CLIParser.parseDateFromString(from) != null) {
-            startDate = CLIParser.parseDateFromString(from);
+        LocalDateTime parsedFrom = CLIParser.parseDateFromString(from);
+        if (parsedFrom != null) {
+            startDate = parsedFrom;
             generalMetric.put(MetricKeys.START_DATE.value, startDate.toLocalDate().toString());
         }
-        if (CLIParser.parseDateFromString(to) != null) {
-            endDate = CLIParser.parseDateFromString(to);
+        LocalDateTime parsedTo = CLIParser.parseDateFromString(to);
+        if (parsedTo != null) {
+            endDate = parsedTo;
             generalMetric.put(MetricKeys.END_DATE.value, endDate.toLocalDate().toString());
         }
 
         List<Log> logList = new ArrayList<>();
-        for (String i : path) {
-            try {
-                logList.addAll(LogParser.getLogsFromStrings(new HttpSource(new URI(i)).readStringsFromSource()));
-            } catch (URISyntaxException e) {
-                logList.addAll(LogParser.getLogsFromStrings(new FileSource(Path.of(i)).readStringsFromSource()));
+        for (String rawPath : path) {
+            for (LogSource source : resolveSources(rawPath)) {
+                logList.addAll(LogParser.getLogsFromStrings(source.readStringsFromSource()));
             }
         }
         generalMetric.put(MetricKeys.RESOURCE.value, String.join(", ", path));

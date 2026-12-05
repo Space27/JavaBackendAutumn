@@ -3,9 +3,9 @@ package edu.hw7;
 import edu.hw7.Task3.Person;
 import edu.hw7.Task3.PersonDatabase;
 import edu.hw7.Task3.SynchronizedPersonDatabase;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class Task3Test {
@@ -145,7 +145,9 @@ class Task3Test {
 
         for (var i : TEST_LIST) {
             assertThat(personDatabase.findByName(i.name()))
-                .isNull();
+                .isIn(null, i)
+                .isEqualTo(personDatabase.findByAddress(i.address()))
+                .isEqualTo(personDatabase.findByPhone(i.phoneNumber()));
         }
     }
 

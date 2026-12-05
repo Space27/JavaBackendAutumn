@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LogStatTest {
 
     private final List<Log> logs =
-        LogParser.getLogsFromStrings(new FileSource(Path.of("src/test/java/edu/project3/stat.log")).readStringsFromSource());
+        LogParser.getLogsFromStrings(new FileSource(Path.of("src/test/resources/edu/project3/stat.log")).readStringsFromSource());
     private final LogStat stat = new LogStat(logs);
 
     @Test
