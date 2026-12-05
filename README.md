@@ -1,8 +1,10 @@
 # Java Backend Projects
 
 [![Build Status](https://github.com/Space27/JavaBackendAutumn/actions/workflows/build.yml/badge.svg)](https://github.com/Space27/JavaBackendAutumn/actions/workflows/build.yml)
-![Java](https://img.shields.io/badge/Java-21-orange)
-![Build](https://img.shields.io/badge/Build-Maven-C71A36)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-3.8+-C71A36?logo=apachemaven&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/Tests-JUnit_5-25A162?logo=junit5&logoColor=white)
+![Checkstyle](https://img.shields.io/badge/Code_Style-Checkstyle-blue)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 Коллекция пет-проектов и системных модулей на **Java 21**: от многопоточного рендерера фрактального пламени и
