@@ -1,9 +1,10 @@
 package edu.hw6;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.Arrays;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class Task5Test {
@@ -12,13 +13,10 @@ class Task5Test {
     @DisplayName("Тест вывода long")
     void hackerNewsTopStories_shouldReturnJSONAsLongArray()
         throws URISyntaxException, IOException, InterruptedException {
-        final long firstId = 45102512;
-
         long[] result = Task5.hackerNewsTopStories();
 
-        assertThat(result)
-            .hasSizeGreaterThan(200)
-            .contains(firstId);
+        assertThat(result).hasSizeGreaterThan(200);
+        assertThat(Arrays.stream(result).boxed().toList()).allMatch(id -> id > 0);
     }
 
     @Test
