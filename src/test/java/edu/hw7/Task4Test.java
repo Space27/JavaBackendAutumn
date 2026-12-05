@@ -2,9 +2,6 @@ package edu.hw7;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class Task4Test {
@@ -23,14 +20,13 @@ class Task4Test {
     @Test
     @DisplayName("Постепенное увеличение итераций в однопотоке")
     void calculatePi_shouldReduceErrorWithIterationIncreasing() {
-        List<Double> errorList = new ArrayList<>();
+        double errorLow = Task4.countTheTimeAndErrorForSimplePiCalculation(1_000).error();
+        double errorMid = Task4.countTheTimeAndErrorForSimplePiCalculation(100_000).error();
+        double errorHigh = Task4.countTheTimeAndErrorForSimplePiCalculation(10_000_000).error();
 
-        for (long iterations = 1_000; iterations <= 10_000_000; iterations *= 100) {
-            errorList.add(Task4.countTheTimeAndErrorForSimplePiCalculation(iterations).error());
-        }
-
-        assertThat(errorList)
-            .isSortedAccordingTo(Comparator.reverseOrder());
+        assertThat(errorLow).isLessThan(0.1);
+        assertThat(errorMid).isLessThan(0.01);
+        assertThat(errorHigh).isLessThan(0.002);
     }
 
     @Test
@@ -47,13 +43,12 @@ class Task4Test {
     @Test
     @DisplayName("Постепенное увеличение итераций в многопотоке")
     void calculatePiInParallel_shouldReduceErrorWithIterationIncreasing() {
-        List<Double> errorList = new ArrayList<>();
+        double errorLow = Task4.countTheTimeAndErrorParallelPiCalculation(1_000).error();
+        double errorMid = Task4.countTheTimeAndErrorParallelPiCalculation(100_000).error();
+        double errorHigh = Task4.countTheTimeAndErrorParallelPiCalculation(10_000_000).error();
 
-        for (long iterations = 1_000; iterations <= 10_000_000; iterations *= 100) {
-            errorList.add(Task4.countTheTimeAndErrorParallelPiCalculation(iterations).error());
-        }
-
-        assertThat(errorList)
-            .isSortedAccordingTo(Comparator.reverseOrder());
+        assertThat(errorLow).isLessThan(0.1);
+        assertThat(errorMid).isLessThan(0.01);
+        assertThat(errorHigh).isLessThan(0.002);
     }
 }
