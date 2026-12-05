@@ -2,8 +2,11 @@ package edu.project3;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,5 +63,35 @@ class SourceTest {
 
         assertThat(result)
             .isEmpty();
+    }
+
+    @Test
+    @DisplayName("Разрешение glob-шаблонов (*.log и **/*.log)")
+    void resolvePaths_shouldMatchGlobPatterns(@TempDir Path tempDir) throws IOException {
+        Path rootLog = Files.createFile(tempDir.resolve("root.log"));
+        Path nestedDir = Files.createDirectories(tempDir.resolve("nested"));
+        Path nestedLog = Files.createFile(nestedDir.resolve("app.log"));
+        Files.createFile(nestedDir.resolve("ignore.txt"));
+
+        List<Path> flatMatches = FileSource.resolvePaths(tempDir + "/*.log");
+        List<Path> recursiveMatches = FileSource.resolvePaths(tempDir + "/**/*.log");
+
+        assertThat(flatMatches).containsExactly(rootLog);
+        assertThat(recursiveMatches).containsExactlyInAnyOrder(rootLog, nestedLog);
+    }
+
+    @Test
+    @DisplayName("Выбор источника по схеме URL или локальному шаблону")
+    void resolveSources_shouldDistinguishHttpAndFiles() {
+        List<LogSource> httpSources = LogAnalyzer.resolveSources("https://example.com/nginx.log");
+        List<LogSource> globSources = LogAnalyzer.resolveSources("src/test/resources/edu/project3/*.log");
+
+        assertThat(httpSources)
+            .hasSize(1)
+            .first()
+            .isInstanceOf(HttpSource.class);
+        assertThat(globSources)
+            .hasSize(2)
+            .allSatisfy(source -> assertThat(source).isInstanceOf(FileSource.class));
     }
 }

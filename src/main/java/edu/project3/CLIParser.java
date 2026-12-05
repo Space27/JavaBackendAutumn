@@ -20,7 +20,6 @@ public final class CLIParser {
             try {
                 result = LocalDateTime.parse(value);
             } catch (DateTimeParseException localDateTimeE) {
-                LOGGER.error(localDateTimeE);
                 try {
                     result = LocalDate.parse(value).atStartOfDay();
                 } catch (DateTimeParseException localDateE) {
