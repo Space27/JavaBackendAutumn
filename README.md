@@ -10,14 +10,14 @@ CLI-анализатора логов Nginx до JMH-бенчмарков реф
 
 ## Обзор проектов
 
-| Проект                                                                | Описание                                                                                              | Ключевой стек                             | Код и тесты                                                             |
-|-----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|-------------------------------------------|-------------------------------------------------------------------------|
-| **[Fractal Flame Renderer](#1-fractal-flame-renderer)**               | Многопоточный генератор фрактального пламени (1920×1080, 16 нелинейных вариаций, гамма-коррекция)     | Concurrency, `ExecutorService`, `ImageIO` | [src](src/main/java/edu/project4) · [tests](src/test/java/edu/project4) |
-| **[Nginx Log Analyzer](#2-nginx-log-analyzer)**                       | CLI-анализатор логов Nginx (файлы и HTTP URL) с фильтрацией по датам и отчётами в Markdown / AsciiDoc | `HttpClient`, RegEx, Stream API, CLI      | [src](src/main/java/edu/project3) · [tests](src/test/java/edu/project3) |
-| **[Reflection JMH Benchmark](#3-reflection-jmh-benchmark)**           | Сравнение производительности `Direct`, `LambdaMetafactory`, `MethodHandles` и `Reflection`            | JMH, `java.lang.invoke`, Reflection API   | [src](src/main/java/edu/project5)                                       |
-| **[Maze Generator & Solver](#4-maze-generator--solver)**              | Генерация (Прим, клеточный автомат) и поиск пути (BFS, DFS) с консольной визуализацией                | Algorithms, Graphs, JCF                   | [src](src/main/java/edu/project2) · [tests](src/test/java/edu/project2) |
-| **[Console Hangman](#5-console-hangman)**                             | Интерактивная консольная игра «Виселица» с разделённой игровой логикой                                | Java Core, Lombok, Log4j2                 | [src](src/main/java/edu/project1) · [tests](src/test/java/edu/project1) |
-| **[Системные мини-проекты](#системные-и-многопоточные-мини-проекты)** | TCP-сервер, свой `ThreadPool`, `ReadWriteLock` БД, `ForkJoinPool`, кеширующий Proxy, ByteBuddy/ASM    | NIO, Sockets, Locks, Proxy, Bytecode      | [hw6–hw11](src/main/java/edu)                                           |
+| Проект                                                                | Описание                                                                                                            | Ключевой стек                             | Код и тесты                                                             |
+|-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|-------------------------------------------|-------------------------------------------------------------------------|
+| **[Fractal Flame Renderer](#1-fractal-flame-renderer)**               | Многопоточный генератор фрактального пламени (1920×1080, 16 нелинейных вариаций, гамма-коррекция)                   | Concurrency, `ExecutorService`, `ImageIO` | [src](src/main/java/edu/project4) · [tests](src/test/java/edu/project4) |
+| **[Nginx Log Analyzer](#2-nginx-log-analyzer)**                       | CLI-анализатор логов Nginx (файлы, glob-шаблоны и HTTP URL) с фильтрацией по датам и отчётами в Markdown / AsciiDoc | Picocli, `HttpClient`, RegEx, Stream API  | [src](src/main/java/edu/project3) · [tests](src/test/java/edu/project3) |
+| **[Reflection JMH Benchmark](#3-reflection-jmh-benchmark)**           | Сравнение производительности `Direct`, `LambdaMetafactory`, `MethodHandles` и `Reflection`                          | JMH, `java.lang.invoke`, Reflection API   | [src](src/main/java/edu/project5)                                       |
+| **[Maze Generator & Solver](#4-maze-generator--solver)**              | Генерация (Прим, клеточный автомат) и поиск пути (BFS, DFS) с консольной визуализацией                              | Algorithms, Graphs, JCF                   | [src](src/main/java/edu/project2) · [tests](src/test/java/edu/project2) |
+| **[Console Hangman](#5-console-hangman)**                             | Интерактивная консольная игра «Виселица» с разделённой игровой логикой                                              | Java Core, Lombok, Log4j2                 | [src](src/main/java/edu/project1) · [tests](src/test/java/edu/project1) |
+| **[Системные мини-проекты](#системные-и-многопоточные-мини-проекты)** | TCP-сервер, свой `ThreadPool`, `ReadWriteLock` БД, `ForkJoinPool`, кеширующий Proxy, ByteBuddy/ASM                  | NIO, Sockets, Locks, Proxy, Bytecode      | [hw6–hw11](src/main/java/edu)                                           |
 
 ---
 
@@ -77,7 +77,8 @@ HTTP-источников.
 
 **Ключевые особенности:**
 
-- Поддержка нескольких источников за один запуск (`--path` принимает локальные пути и URL).
+- Поддержка нескольких источников за один запуск (`--path` принимает локальные пути, glob-шаблоны вроде `logs/**/*.log`
+  и HTTP/HTTPS URL).
 - Фильтрация записей по временному окну в формате ISO-8601 (`--from`, `--to`).
 - Сбор метрик: общее число запросов, средний размер ответа, топ запрашиваемых ресурсов, распределение HTTP-кодов ответа
   с описаниями, топ User-Agent и топ ресурсов с ошибкой `404`.
@@ -86,10 +87,9 @@ HTTP-источников.
 **Пример запуска:**
 
 ```bash
-java -cp target/classes edu.project3.LogAnalyzer \
-  --path src/test/resources/edu/project3/logs.log \
-  --from 2015-05-17 --to 2015-05-18 \
-  --format markdown
+./mvnw compile exec:java \
+  -Dexec.mainClass="edu.project3.LogAnalyzer" \
+  -Dexec.args="--path src/test/resources/edu/project3/logs.log --from 2015-05-17 --to 2015-05-18 --format markdown"
 ```
 
 **Пример фрагмента отчёта:**
@@ -103,15 +103,15 @@ java -cp target/classes edu.project3.LogAnalyzer \
 |     Начальная дата     |                               2015-05-17 |
 |     Конечная дата      |                               2015-05-18 |
 |  Количество запросов   |                                      442 |
-| Средний размер запроса |                                      659 |
+| Средний размер запроса |                                      213 |
 
 ### Коды ответа
 
 | Код |     Имя      | Количество |
 |:---:|:------------:|-----------:|
-| 304 | Not Modified |        260 |
-| 200 |      OK      |        134 |
-| 404 |  Not Found   |         48 |
+| 404 |  Not Found   |        214 |
+| 304 | Not Modified |        207 |
+| 200 |      OK      |         21 |
 ```
 
 **Стек:** Java `HttpClient`, Picocli, RegEx, Java Time API, Stream API.
